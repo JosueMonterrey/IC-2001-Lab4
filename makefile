@@ -1,4 +1,4 @@
-EXECUTBLES := L40
+EXECUTABLES := L40
 CXX := g++
 
 all: compile
