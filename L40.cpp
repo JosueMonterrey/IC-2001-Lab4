@@ -4,17 +4,15 @@ using namespace std;
 
 class SegmentTree {
     private:
-    vector<int> seg;
-    vector<int> lazy;
+    vector<long long int> seg;
+    vector<long long int> lazy;
     int size;
 
     int potencia2MasCercana(int n) {
-        return 2 * exp2(ceil(log2(n))) - 1;
+        return exp2(ceil(log2(n)));
     }
 
     void sumarRangoAux(int nodo, int inicio, int fin, int l, int r, int v) {
-        // Si estamos completamente fuera de rango no hay que sumar
-        if (inicio > r || fin < l) return;
 
         // si hay valores acumulados de lazy propagation
         if (lazy[nodo]) {
@@ -29,6 +27,9 @@ class SegmentTree {
             // ya que pasamos el valor a los hijos podemos reiniciar en este nodo
             lazy[nodo] = 0;
         }
+
+        // Si estamos completamente fuera de rango no hay que sumar
+        if (inicio > r || fin < l) return;
 
         // Si el rango actual está completamente contenido por [l, r]
         // Se puede hacer lazy propagation.
@@ -48,10 +49,11 @@ class SegmentTree {
         int medio = (inicio + fin) / 2;
         sumarRangoAux(nodo * 2 + 1, inicio, medio, l, r, v);
         sumarRangoAux(nodo * 2 + 2, medio + 1, fin, l, r, v);
+
         seg[nodo] = seg[nodo * 2 + 1] + seg[nodo * 2 + 2];
     }
 
-    int getSumaRangoAux(int nodo, int inicio, int fin, int l, int r) {
+    long long int getSumaRangoAux(int nodo, int inicio, int fin, int l, int r) {
         
         // Si estamos completamente fuera de rango no hay que sumar
         if (inicio > r || fin < l) return 0;
@@ -71,25 +73,25 @@ class SegmentTree {
         }
 
         // estamos completamente dentro del rango buscado
-        if (l >= inicio && r <= fin) return seg[nodo];
+        if (inicio >= l && fin <= r) return seg[nodo];
 
         // el rango buscado interseca con ambos lados del arbol y hay que buscar en ambos hijos
         int medio = (inicio + fin) / 2;
-        return getSumaRangoAux(nodo * 2 + 1, inicio, medio, l, medio)
-                + getSumaRangoAux(nodo * 2 + 2,  medio + 1, fin, medio + 1, r);
+        return getSumaRangoAux(nodo * 2 + 1, inicio, medio, l, min(r, medio))
+                + getSumaRangoAux(nodo * 2 + 2,  medio + 1, fin, max(medio + 1, l), r);
     }
 
     public:
-    SegmentTree(int n) :
-                seg(vector<int>(potencia2MasCercana(n))),
-                lazy(vector<int>(seg.size())),
-                size(n) {}
+    SegmentTree(int n) : size(potencia2MasCercana(n)) {
+        seg = vector<long long int>(size * 2 - 1);
+        lazy = vector<long long int>(seg.size());
+    }
 
     void sumarRango(int l, int r, int v) {
         sumarRangoAux(0, 0, size - 1, l, r, v);
     }
 
-    int getSumaRango(int l, int r) {
+    long long int getSumaRango(int l, int r) {
         return getSumaRangoAux(0, 0, size - 1, l, r);
     }
 };
