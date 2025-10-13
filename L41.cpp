@@ -1,16 +1,18 @@
 #include <bits/stdc++.h>
 
+#define ll long long int
+
 using namespace std;
 
 
 class SegmentTree {
     private:
     int N;
-    int size;
-    vector<int> seg;
-    int rotaciones = 0;
+    ll size;
+    vector<ll> seg;
+    ll rotaciones = 0;
 
-    int potencia2MasCercana(int n) {
+    ll potencia2MasCercana(int n) {
         return exp2(ceil(log2(n)));
     }
 
@@ -71,14 +73,14 @@ class SegmentTree {
     SegmentTree(int n) :
                 size(potencia2MasCercana(n)),
                 N(n),
-                seg(vector<int>(size * 2 - 1))
+                seg(vector<ll>(size * 2 - 1))
                 {
                     inicializarSeg();
                     llenarSeg();
                 }
 
-    void rotar(int r) {
-        rotaciones += r;
+    void rotar(ll r) {
+        rotaciones += r % N;
     }
 
     void update(int target, int v) {
@@ -118,7 +120,7 @@ int main() {
 
         // realizar k rotaciones
         if (operacion == 'R') {
-            int k;
+            ll k;
             cin >> k;
             segmentTree.rotar(k);
         }
